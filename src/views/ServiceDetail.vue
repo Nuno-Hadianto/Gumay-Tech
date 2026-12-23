@@ -203,6 +203,33 @@ const saveUpdate = async (updateForm: {
     }
   }
 
+  let warrantyDays = 0
+  if (
+    updateForm.status !== service.value.service_status &&
+    updateForm.status.includes('Selesai')
+  ) {
+    const { value: days, isConfirmed } = await ConfirmDialog.fire({
+      title: 'Atur Garansi',
+      text: 'Berapa hari garansi untuk servis ini? (Isi 0 jika tidak ada)',
+      input: 'number',
+      inputValue: 0,
+      inputAttributes: { min: '0', step: '1' },
+      inputValidator: (value) => {
+        const parsed = Number(value)
+        if (value === '' || !Number.isInteger(parsed) || parsed < 0) {
+          return 'Masukkan angka bulat 0 atau lebih.'
+        }
+        return null
+      },
+      confirmButtonText: 'Simpan',
+      cancelButtonText: 'Batal'
+    })
+    if (!isConfirmed) {
+      return
+    }
+    warrantyDays = Math.max(0, parseInt(String(days), 10) || 0)
+  }
+
   try {
     const data = {
       diagnosis_result: updateForm.diagnosis_result,
@@ -211,20 +238,6 @@ const saveUpdate = async (updateForm: {
     await ServiceOrderService.updateDetails(service.value.id as number, data)
 
     if (updateForm.status !== service.value.service_status) {
-      let warrantyDays = 0
-      if (updateForm.status.includes('Selesai')) {
-        const { value: days, isConfirmed } = await ConfirmDialog.fire({
-          title: 'Atur Garansi',
-          text: 'Berapa hari garansi untuk servis ini? (Isi 0 jika tidak ada)',
-          input: 'number',
-          inputValue: 0,
-          confirmButtonText: 'Simpan',
-          cancelButtonText: 'Batal'
-        })
-        if (isConfirmed && days !== undefined) {
-          warrantyDays = parseInt(days as string)
-        }
-      }
       await ServiceOrderService.updateStatus(
         service.value.id as number,
         updateForm.status,
@@ -324,13 +337,18 @@ const deleteItem = async (itemId: number) => {
     confirmButtonText: 'Ya, Hapus'
   })
   if (result.isConfirmed) {
-    await ServiceOrderService.deleteItem(itemId)
-    cacheStore.invalidateServiceCache()
-    cacheStore.invalidateDashboardCache()
-    cacheStore.invalidatePartCache()
-    await loadItems()
-    await loadServiceDetail()
-    await loadParts()
+    try {
+      await ServiceOrderService.deleteItem(itemId)
+      cacheStore.invalidateServiceCache()
+      cacheStore.invalidateDashboardCache()
+      cacheStore.invalidatePartCache()
+      await loadItems()
+      await loadServiceDetail()
+      await loadParts()
+    } catch (error: unknown) {
+      const msg = error instanceof Error ? error.message : String(error)
+      AppAlert.fire('Error', msg || 'Gagal menghapus item.', 'error')
+    }
   }
 }
 
@@ -380,11 +398,16 @@ const deletePayment = async (paymentId: number) => {
     confirmButtonText: 'Ya, Hapus'
   })
   if (result.isConfirmed) {
-    await ServiceOrderService.deletePayment(paymentId)
-    cacheStore.invalidateServiceCache()
-    cacheStore.invalidateDashboardCache()
-    await loadPayments()
-    await loadServiceDetail()
+    try {
+      await ServiceOrderService.deletePayment(paymentId)
+      cacheStore.invalidateServiceCache()
+      cacheStore.invalidateDashboardCache()
+      await loadPayments()
+      await loadServiceDetail()
+    } catch (error: unknown) {
+      const msg = error instanceof Error ? error.message : String(error)
+      AppAlert.fire('Error', msg || 'Gagal menghapus pembayaran.', 'error')
+    }
   }
 }
 

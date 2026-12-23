@@ -6,7 +6,7 @@ export const PartService = {
     page: number,
     limit: number,
     sortBy?: string
-  ): Promise<{ data: Part[]; total: number }> {
+  ): Promise<{ data: Part[]; total: number; page: number; limit: number }> {
     if (!window.api?.getParts) throw new Error('API not available')
     return window.api.getParts(searchQuery, page, limit, sortBy)
   },

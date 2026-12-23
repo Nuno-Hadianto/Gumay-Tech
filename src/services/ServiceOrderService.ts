@@ -56,12 +56,9 @@ export const ServiceOrderService = {
   async checkWarranty(
     deviceId: number
   ): Promise<{
-    status: string
-    days_left?: number
-    message?: string
-    warranty_end_date?: string
-    ticket_number?: string
-  }> {
+    warranty_end_date: string
+    ticket_number: string
+  } | null> {
     if (!window.api?.checkWarranty) throw new Error('API not available')
     return window.api.checkWarranty(deviceId)
   },

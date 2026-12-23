@@ -68,12 +68,9 @@ declare global {
       checkWarranty: (
         deviceId: number
       ) => Promise<{
-        status: string
-        days_left?: number
-        message?: string
-        warranty_end_date?: string
-        ticket_number?: string
-      }>
+        warranty_end_date: string
+        ticket_number: string
+      } | null>
 
       // Parts
       getParts: (
@@ -81,7 +78,7 @@ declare global {
         page: number,
         limit: number,
         sortBy?: string
-      ) => Promise<{ data: Part[]; total: number }>
+      ) => Promise<{ data: Part[]; total: number; page: number; limit: number }>
       getPart: (id: number) => Promise<Part>
       addPart: (data: Omit<Part, 'id'>) => Promise<number>
       updatePart: (id: number, data: Partial<Part>) => Promise<number>

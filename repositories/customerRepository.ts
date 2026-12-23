@@ -56,10 +56,14 @@ function addCustomer(data: Customer) {
     return result.lastInsertRowid;
 }
 
-function updateCustomer(id: number | string, data: Customer) {
-    const { name, phone, address, notes } = data;
+function updateCustomer(id: number | string, data: Partial<Customer>) {
+    const setValues: Record<string, unknown> = { updated_at: sql`CURRENT_TIMESTAMP` };
+    if (data.name !== undefined) setValues.name = data.name;
+    if (data.phone !== undefined) setValues.phone = data.phone;
+    if (data.address !== undefined) setValues.address = data.address;
+    if (data.notes !== undefined) setValues.notes = data.notes;
     db.drizzle.update(customers)
-        .set({ name, phone, address, notes, updated_at: sql`CURRENT_TIMESTAMP` })
+        .set(setValues)
         .where(eq(customers.id, Number(id))).run();
     return true;
 }

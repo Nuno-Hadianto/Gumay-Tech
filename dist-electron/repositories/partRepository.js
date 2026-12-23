@@ -45,7 +45,7 @@ function getParts(searchQuery = '', page = 1, limit = 15, sortBy = 'name_asc') {
     const data = query.orderBy(orderCondition).limit(limit).offset(offset).all();
     const totalResult = countQuery.get();
     const total = totalResult ? Number(totalResult.count) : 0;
-    return { data, total };
+    return { data, total, page, limit };
 }
 function getPartById(id) {
     return db_1.default.drizzle.select().from(drizzleSchema_1.spareParts).where((0, drizzle_orm_1.and)((0, drizzle_orm_1.eq)(drizzleSchema_1.spareParts.id, Number(id)), (0, drizzle_orm_1.isNull)(drizzleSchema_1.spareParts.deleted_at))).get();

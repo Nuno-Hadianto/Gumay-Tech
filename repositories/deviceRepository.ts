@@ -69,11 +69,16 @@ function addDevice(data: Device) {
     return result.lastInsertRowid;
 }
 
-function updateDevice(id: number | string, data: Device) {
-    const { customer_id, device_type, brand, model, serial_number, color, notes } = data;
-    db.drizzle.update(devices).set({
-        customer_id, device_type, brand, model, serial_number, color, notes, updated_at: sql`CURRENT_TIMESTAMP`
-    }).where(eq(devices.id, Number(id))).run();
+function updateDevice(id: number | string, data: Partial<Device>) {
+    const setValues: Record<string, unknown> = { updated_at: sql`CURRENT_TIMESTAMP` };
+    if (data.customer_id !== undefined) setValues.customer_id = data.customer_id;
+    if (data.device_type !== undefined) setValues.device_type = data.device_type;
+    if (data.brand !== undefined) setValues.brand = data.brand;
+    if (data.model !== undefined) setValues.model = data.model;
+    if (data.serial_number !== undefined) setValues.serial_number = data.serial_number;
+    if (data.color !== undefined) setValues.color = data.color;
+    if (data.notes !== undefined) setValues.notes = data.notes;
+    db.drizzle.update(devices).set(setValues).where(eq(devices.id, Number(id))).run();
     return true;
 }
 

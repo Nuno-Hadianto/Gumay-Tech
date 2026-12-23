@@ -34,7 +34,7 @@ function getParts(searchQuery: string = '', page: number = 1, limit: number = 15
     const totalResult = countQuery.get();
     const total = totalResult ? Number((totalResult as { count: number }).count) : 0;
     
-    return { data, total };
+    return { data, total, page, limit };
 }
 
 function getPartById(id: number | string) {

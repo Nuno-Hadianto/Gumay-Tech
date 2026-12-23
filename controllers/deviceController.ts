@@ -19,8 +19,8 @@ function addDevice(data: Device) {
     return deviceRepository.addDevice(validData);
 }
 
-function updateDevice(id: number | string, data: Device) {
-    const validData = validateData(DeviceSchema, data) as Device;
+function updateDevice(id: number | string, data: Partial<Device>) {
+    const validData = validateData(DeviceSchema.partial(), data) as Partial<Device>;
     return deviceRepository.updateDevice(id, validData);
 }
 

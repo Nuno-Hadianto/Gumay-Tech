@@ -55,7 +55,7 @@ function addDevice(data) {
     return deviceRepository.addDevice(validData);
 }
 function updateDevice(id, data) {
-    const validData = (0, validators_1.validateData)(validators_1.DeviceSchema, data);
+    const validData = (0, validators_1.validateData)(validators_1.DeviceSchema.partial(), data);
     return deviceRepository.updateDevice(id, validData);
 }
 function deleteDevice(id) {

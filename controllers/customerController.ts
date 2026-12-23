@@ -15,8 +15,8 @@ function addCustomer(data: Customer) {
     return customerRepository.addCustomer(validData);
 }
 
-function updateCustomer(id: number | string, data: Customer) {
-    const validData = validateData(CustomerSchema, data) as Customer;
+function updateCustomer(id: number | string, data: Partial<Customer>) {
+    const validData = validateData(CustomerSchema.partial(), data) as Partial<Customer>;
     return customerRepository.updateCustomer(id, validData);
 }
 

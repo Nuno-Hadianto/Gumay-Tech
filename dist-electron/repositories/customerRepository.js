@@ -65,9 +65,17 @@ function addCustomer(data) {
     return result.lastInsertRowid;
 }
 function updateCustomer(id, data) {
-    const { name, phone, address, notes } = data;
+    const setValues = { updated_at: (0, drizzle_orm_1.sql) `CURRENT_TIMESTAMP` };
+    if (data.name !== undefined)
+        setValues.name = data.name;
+    if (data.phone !== undefined)
+        setValues.phone = data.phone;
+    if (data.address !== undefined)
+        setValues.address = data.address;
+    if (data.notes !== undefined)
+        setValues.notes = data.notes;
     db_1.default.drizzle.update(drizzleSchema_1.customers)
-        .set({ name, phone, address, notes, updated_at: (0, drizzle_orm_1.sql) `CURRENT_TIMESTAMP` })
+        .set(setValues)
         .where((0, drizzle_orm_1.eq)(drizzleSchema_1.customers.id, Number(id))).run();
     return true;
 }

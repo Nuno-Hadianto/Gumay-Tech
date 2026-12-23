@@ -265,8 +265,10 @@ const onDeviceChange = async () => {
   if (form.device_id) {
     try {
       const warranty = await ServiceOrderService.checkWarranty(Number(form.device_id))
-      if (warranty && warranty.status === 'valid') {
-        const dateStr = new Date(warranty.warranty_end_date as string).toLocaleDateString('id-ID')
+      if (warranty && warranty.ticket_number && warranty.warranty_end_date) {
+        const rawDate = warranty.warranty_end_date
+        const normalizedDate = rawDate.endsWith('Z') ? rawDate : `${rawDate.replace(' ', 'T')}Z`
+        const dateStr = new Date(normalizedDate).toLocaleDateString('id-ID')
         AppAlert.fire({
           icon: 'warning',
           title: 'Perhatian!',

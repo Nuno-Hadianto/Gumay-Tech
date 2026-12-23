@@ -65,10 +65,22 @@ function addDevice(data) {
     return result.lastInsertRowid;
 }
 function updateDevice(id, data) {
-    const { customer_id, device_type, brand, model, serial_number, color, notes } = data;
-    db_1.default.drizzle.update(drizzleSchema_1.devices).set({
-        customer_id, device_type, brand, model, serial_number, color, notes, updated_at: (0, drizzle_orm_1.sql) `CURRENT_TIMESTAMP`
-    }).where((0, drizzle_orm_1.eq)(drizzleSchema_1.devices.id, Number(id))).run();
+    const setValues = { updated_at: (0, drizzle_orm_1.sql) `CURRENT_TIMESTAMP` };
+    if (data.customer_id !== undefined)
+        setValues.customer_id = data.customer_id;
+    if (data.device_type !== undefined)
+        setValues.device_type = data.device_type;
+    if (data.brand !== undefined)
+        setValues.brand = data.brand;
+    if (data.model !== undefined)
+        setValues.model = data.model;
+    if (data.serial_number !== undefined)
+        setValues.serial_number = data.serial_number;
+    if (data.color !== undefined)
+        setValues.color = data.color;
+    if (data.notes !== undefined)
+        setValues.notes = data.notes;
+    db_1.default.drizzle.update(drizzleSchema_1.devices).set(setValues).where((0, drizzle_orm_1.eq)(drizzleSchema_1.devices.id, Number(id))).run();
     return true;
 }
 function checkDeviceHasServiceOrders(id) {

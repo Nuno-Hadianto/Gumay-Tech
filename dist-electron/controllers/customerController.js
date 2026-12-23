@@ -51,7 +51,7 @@ function addCustomer(data) {
     return customerRepository.addCustomer(validData);
 }
 function updateCustomer(id, data) {
-    const validData = (0, validators_1.validateData)(validators_1.CustomerSchema, data);
+    const validData = (0, validators_1.validateData)(validators_1.CustomerSchema.partial(), data);
     return customerRepository.updateCustomer(id, validData);
 }
 function deleteCustomer(id) {
