@@ -139,6 +139,7 @@ import type { RecycleBinItem } from '../../shared/types'
 import { ConfirmDialog, Toast, AppAlert } from '@/utils/alert'
 import { RecycleBinService } from '@/services/RecycleBinService'
 import { useAppCacheStore } from '@/stores/appCacheStore'
+import { formatLocalDateTime } from '@/utils/formatters'
 
 const cacheStore = useAppCacheStore()
 
@@ -200,9 +201,7 @@ const getBadgeClass = (type: string) => {
 }
 
 const formatDate = (dateStr: string) => {
-  if (!dateStr) return '-'
-  const d = new Date(dateStr)
-  return d.toLocaleString('id-ID', {
+  return formatLocalDateTime(dateStr, {
     day: '2-digit',
     month: 'short',
     year: 'numeric',

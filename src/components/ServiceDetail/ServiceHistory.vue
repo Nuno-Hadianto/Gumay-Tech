@@ -50,17 +50,17 @@
               background: var(--primary-color);
             "
           ></span>
-          <div style="font-size: 0.75rem; color: #64748b; margin-bottom: 2px">
-            {{ new Date(h.created_at + 'Z').toLocaleString('id-ID') }}
+          <div style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 2px">
+            {{ formatLocalDateTime(h.created_at) }}
           </div>
-          <div style="font-weight: 600; color: var(--text-color)">{{ h.status }}</div>
+          <div style="font-weight: 600; color: var(--text-primary)">{{ h.status }}</div>
           <div
             v-if="h.notes"
             style="
               font-size: 0.85rem;
-              color: var(--text-muted);
+              color: var(--text-secondary);
               margin-top: 4px;
-              background: white;
+              background: var(--card-bg);
               padding: 8px;
               border-radius: 4px;
               border: 1px solid var(--border-color);
@@ -77,6 +77,7 @@
 <script setup lang="ts">
 import { History } from 'lucide-vue-next'
 import type { ServiceHistory } from '../../../shared/types'
+import { formatLocalDateTime } from '@/utils/formatters'
 
 defineProps<{
   history: ServiceHistory[]

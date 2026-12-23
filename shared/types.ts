@@ -1,5 +1,6 @@
 export enum ServiceStatus {
   DITERIMA = 'Diterima',
+  PENGECEKAN = 'Pengecekan',
   PROSES_PERBAIKAN = 'Proses Perbaikan',
   MENUNGGU_SPAREPART = 'Menunggu Sparepart',
   SELESAI_BELUM_DIAMBIL = 'Selesai (Belum Diambil)',
@@ -9,9 +10,12 @@ export enum ServiceStatus {
 }
 
 export enum PaymentStatus {
+  BELUM_BAYAR = 'Belum Bayar',
   BELUM_LUNAS = 'Belum Lunas',
   LUNAS = 'Lunas',
-  DP = 'DP / Sebagian'
+  KELEBIHAN_BAYAR = 'Lunas (Kelebihan Bayar)',
+  DP = 'DP / Sebagian',
+  GRATIS = 'Gratis'
 }
 
 export interface PaginatedResponse<T> {

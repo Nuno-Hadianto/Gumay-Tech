@@ -1,4 +1,4 @@
-import { ServiceOrder, ServiceStatus, PaginatedResponse } from '../shared/types';
+import { ServiceOrder, ServiceStatus, PaymentStatus, PaginatedResponse } from '../shared/types';
 import db from '../database/db';
 import {  serviceOrders, customers, devices, serviceStatusHistory  } from '../database/drizzleSchema';
 import {  eq, like, notLike, notInArray, or, asc, desc, sql, and, gte, isNotNull, isNull, SQL  } from 'drizzle-orm';
@@ -173,12 +173,12 @@ function addService(data: ServiceOrder) {
     
     return db.transaction(() => {
         let finalComplaint = customer_complaint;
-        let finalPaymentStatus = 'Belum Bayar';
+        let finalPaymentStatus: string = PaymentStatus.BELUM_BAYAR;
         
         const warranty = checkWarranty(device_id);
         if (warranty) {
             finalComplaint = `(Klaim Garansi dari ${warranty.ticket_number}) ${customer_complaint || ''}`;
-            finalPaymentStatus = 'Gratis';
+            finalPaymentStatus = PaymentStatus.GRATIS;
         }
 
         const info = db.drizzle.insert(serviceOrders).values({
@@ -252,6 +252,7 @@ function updateServiceDetails(id: number | string, data: Partial<ServiceOrder>) 
     if (data.customer_complaint !== undefined) setValues.customer_complaint = data.customer_complaint;
     if (data.accessories !== undefined) setValues.accessories = data.accessories;
     if (data.physical_condition !== undefined) setValues.physical_condition = data.physical_condition;
+    if (data.estimated_completion_date !== undefined) setValues.estimated_completion_date = data.estimated_completion_date;
     
     db.drizzle.update(serviceOrders).set(setValues).where(eq(serviceOrders.id, Number(id))).run();
     

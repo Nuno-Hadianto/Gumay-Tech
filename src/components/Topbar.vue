@@ -204,7 +204,7 @@ watch(
 
 // Auto-refresh alerts seketika saat data servis atau dashboard di-update di halaman manapun
 watch(
-  () => [cacheStore.invalidationCounter, cacheStore.services.hasCached, cacheStore.dashboard.hasCached],
+  () => cacheStore.invalidationCounter,
   () => {
     loadAlerts()
   }

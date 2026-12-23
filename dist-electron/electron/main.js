@@ -62,6 +62,28 @@ const partIpc_1 = require("./ipc/partIpc");
 const miscIpc_1 = require("./ipc/miscIpc");
 const recycleBinIpc_1 = require("./ipc/recycleBinIpc");
 let mainWindow = null;
+let ipcRegistered = false;
+function registerAllIpcHandlers() {
+    if (ipcRegistered)
+        return;
+    ipcRegistered = true;
+    // Register IPC handlers safely to prevent one failure from halting all others
+    const registerSafe = (name, fn) => {
+        try {
+            fn();
+        }
+        catch (error) {
+            console.error(`Failed to register ${name}:`, error);
+            electron_log_1.default.error(`Failed to register ${name}:`, error);
+        }
+    };
+    registerSafe('Customer IPC', customerIpc_1.registerCustomerIpc);
+    registerSafe('Device IPC', deviceIpc_1.registerDeviceIpc);
+    registerSafe('Service IPC', serviceIpc_1.registerServiceIpc);
+    registerSafe('Part IPC', partIpc_1.registerPartIpc);
+    registerSafe('Misc IPC', () => (0, miscIpc_1.registerMiscIpc)(() => mainWindow));
+    registerSafe('Recycle Bin IPC', recycleBinIpc_1.registerRecycleBinIpc);
+}
 function createWindow() {
     mainWindow = new electron_1.BrowserWindow({
         width: 1200,
@@ -79,6 +101,7 @@ function createWindow() {
             preload: path_1.default.join(__dirname, 'preload.js')
         }
     });
+    electron_1.ipcMain.removeAllListeners('app-ready');
     electron_1.ipcMain.once('app-ready', () => {
         mainWindow?.maximize();
         mainWindow?.show();
@@ -93,22 +116,6 @@ function createWindow() {
         // Memuat file hasil build Vite
         mainWindow.loadFile(path_1.default.join(__dirname, '..', '..', 'dist_frontend', 'index.html'));
     }
-    // Register IPC handlers safely to prevent one failure from halting all others
-    const registerSafe = (name, fn) => {
-        try {
-            fn();
-        }
-        catch (error) {
-            console.error(`Failed to register ${name}:`, error);
-            electron_log_1.default.error(`Failed to register ${name}:`, error);
-        }
-    };
-    registerSafe('Customer IPC', customerIpc_1.registerCustomerIpc);
-    registerSafe('Device IPC', deviceIpc_1.registerDeviceIpc);
-    registerSafe('Service IPC', serviceIpc_1.registerServiceIpc);
-    registerSafe('Part IPC', partIpc_1.registerPartIpc);
-    registerSafe('Misc IPC', () => (0, miscIpc_1.registerMiscIpc)(mainWindow));
-    registerSafe('Recycle Bin IPC', recycleBinIpc_1.registerRecycleBinIpc);
     mainWindow.on('closed', () => {
         mainWindow = null;
     });
@@ -136,6 +143,7 @@ electron_1.app.whenReady().then(() => {
     if (!fs_1.default.existsSync(photosDir)) {
         fs_1.default.mkdirSync(photosDir, { recursive: true });
     }
+    registerAllIpcHandlers();
     console.log('Creating window...');
     createWindow();
     console.log('Window created');

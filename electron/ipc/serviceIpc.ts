@@ -3,7 +3,7 @@ import type { ServiceOrder, ServiceItem } from '../../shared/types';
 import {  ipcMain  } from 'electron';
 import * as serviceController from '../../controllers/serviceController';
 import * as serviceItemController from '../../controllers/serviceItemController';
-import {  validateData, ServiceOrderSchema, ServiceItemSchema  } from '../../src/utils/validators';
+import {  validateData, ServiceOrderSchema, ServiceOrderUpdateSchema, ServiceItemSchema  } from '../../src/utils/validators';
 
 function registerServiceIpc() {
   ipcMain.handle('get-services', (event: IpcMainInvokeEvent, searchQuery: string, page: number, limit: number, technicianFilter?: string, sortBy: string = 'name_asc') => serviceController.getServices(searchQuery, page, limit, technicianFilter, sortBy));
@@ -16,7 +16,7 @@ function registerServiceIpc() {
   });
   ipcMain.handle('update-service-status', (event: IpcMainInvokeEvent, id: number, status: string, notes: string, warrantyDays: number = 0) => serviceController.updateServiceStatus(id, status, notes, warrantyDays));
   ipcMain.handle('update-service-details', (event: IpcMainInvokeEvent, id: number, data: Partial<ServiceOrder>) => {
-    const validData = validateData(ServiceOrderSchema.partial(), data) as unknown as Partial<ServiceOrder>;
+    const validData = validateData(ServiceOrderUpdateSchema, data) as unknown as Partial<ServiceOrder>;
     return serviceController.updateServiceDetails(id, validData as ServiceOrder);
   });
   ipcMain.handle('delete-service', (event: IpcMainInvokeEvent, id: number) => serviceController.deleteService(id));

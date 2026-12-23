@@ -102,6 +102,8 @@ import type { DashboardStats, AbandonedService } from '../../shared/types'
 import { DashboardService } from '@/services/DashboardService'
 import { SettingsService } from '@/services/SettingsService'
 import { useAppCacheStore } from '@/stores/appCacheStore'
+import { AppAlert } from '@/utils/alert'
+import { formatWaPhone } from '@/utils/formatters'
 
 const isLoading = ref(true)
 
@@ -126,11 +128,15 @@ const formatCurrency = (amount: number | string | undefined | null) => {
 
 const sendWaDashboard = (srv: AbandonedService) => {
   if (!srv.customer_phone) {
-    if (window.Swal) window.Swal.fire('Info', 'Pelanggan tidak memiliki nomor telepon', 'info')
+    AppAlert.fire('Info', 'Pelanggan tidak memiliki nomor telepon', 'info')
     return
   }
 
-  const targetPhone = srv.customer_phone.replace(/^0/, '62')
+  const targetPhone = formatWaPhone(srv.customer_phone)
+  if (!targetPhone) {
+    AppAlert.fire('Info', 'Nomor telepon pelanggan tidak valid', 'info')
+    return
+  }
 
   let text = `Halo Kak ${srv.customer_name},
 Mengingatkan bahwa perangkat Anda dengan No Tiket *${srv.ticket_number}* saat ini berstatus: *${srv.service_status}*.

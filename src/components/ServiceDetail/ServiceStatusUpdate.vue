@@ -21,7 +21,7 @@
           style="padding: 10px; border-radius: var(--radius-sm)"
         >
           <option :value="ServiceStatus.DITERIMA">Diterima</option>
-          <option value="Pengecekan">Pengecekan</option>
+          <option :value="ServiceStatus.PENGECEKAN">Pengecekan</option>
           <option :value="ServiceStatus.MENUNGGU_SPAREPART">Menunggu Sparepart</option>
           <option :value="ServiceStatus.PROSES_PERBAIKAN">Proses Perbaikan</option>
           <option :value="ServiceStatus.SELESAI_BELUM_DIAMBIL">Selesai (Belum Diambil)</option>

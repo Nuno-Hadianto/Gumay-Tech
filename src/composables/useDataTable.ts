@@ -1,4 +1,4 @@
-import { ref, computed } from 'vue'
+import { ref, computed, onUnmounted } from 'vue'
 
 export interface DataTableOptions<T> {
   fetchFn: (
@@ -73,6 +73,13 @@ export function useDataTable<T>(options: DataTableOptions<T>) {
       loadData(1)
     }, 300)
   }
+
+  onUnmounted(() => {
+    if (searchTimeout) {
+      clearTimeout(searchTimeout)
+      searchTimeout = null
+    }
+  })
 
   return {
     items,

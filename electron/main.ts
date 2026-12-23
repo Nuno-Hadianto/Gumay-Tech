@@ -33,6 +33,29 @@ import {  registerMiscIpc  } from './ipc/miscIpc';
 import {  registerRecycleBinIpc  } from './ipc/recycleBinIpc';
 
 let mainWindow: BrowserWindow | null = null;
+let ipcRegistered = false;
+
+function registerAllIpcHandlers() {
+  if (ipcRegistered) return;
+  ipcRegistered = true;
+
+  // Register IPC handlers safely to prevent one failure from halting all others
+  const registerSafe = (name: string, fn: () => void) => {
+    try {
+      fn();
+    } catch (error) {
+      console.error(`Failed to register ${name}:`, error);
+      log.error(`Failed to register ${name}:`, error);
+    }
+  };
+
+  registerSafe('Customer IPC', registerCustomerIpc);
+  registerSafe('Device IPC', registerDeviceIpc);
+  registerSafe('Service IPC', registerServiceIpc);
+  registerSafe('Part IPC', registerPartIpc);
+  registerSafe('Misc IPC', () => registerMiscIpc(() => mainWindow));
+  registerSafe('Recycle Bin IPC', registerRecycleBinIpc);
+}
 
 function createWindow() {
   mainWindow = new BrowserWindow({
@@ -52,6 +75,7 @@ function createWindow() {
     }
   });
 
+  ipcMain.removeAllListeners('app-ready');
   ipcMain.once('app-ready', () => {
     mainWindow?.maximize();
     mainWindow?.show();
@@ -66,24 +90,6 @@ function createWindow() {
     // Memuat file hasil build Vite
     mainWindow.loadFile(path.join(__dirname, '..', '..', 'dist_frontend', 'index.html'));
   }
-
-  // Register IPC handlers safely to prevent one failure from halting all others
-  const registerSafe = (name: string, fn: () => void) => {
-    try {
-      fn();
-    } catch (error) {
-      console.error(`Failed to register ${name}:`, error);
-      log.error(`Failed to register ${name}:`, error);
-    }
-  };
-
-  registerSafe('Customer IPC', registerCustomerIpc);
-  registerSafe('Device IPC', registerDeviceIpc);
-  registerSafe('Service IPC', registerServiceIpc);
-  registerSafe('Part IPC', registerPartIpc);
-  registerSafe('Misc IPC', () => registerMiscIpc(mainWindow!));
-  registerSafe('Recycle Bin IPC', registerRecycleBinIpc);
-
 
   mainWindow.on('closed', () => {
     mainWindow = null;
@@ -116,6 +122,7 @@ app.whenReady().then(() => {
     fs.mkdirSync(photosDir, { recursive: true });
   }
 
+  registerAllIpcHandlers();
   console.log('Creating window...');
   createWindow();
   console.log('Window created');

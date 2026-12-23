@@ -64,8 +64,7 @@ function updateServiceStatus(id, status, notes, warrantyDays = 0) {
     return serviceRepository.updateServiceStatus(id, status, notes, warrantyDays);
 }
 function updateServiceDetails(id, data) {
-    // For update details, some fields might not be present (like customer_id), so we should use partial validation
-    const validData = (0, validators_1.validateData)(validators_1.ServiceOrderSchema.partial(), data);
+    const validData = (0, validators_1.validateData)(validators_1.ServiceOrderUpdateSchema, data);
     return serviceRepository.updateServiceDetails(id, validData);
 }
 function deleteService(id) {

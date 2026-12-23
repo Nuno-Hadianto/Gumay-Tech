@@ -1,4 +1,4 @@
-import { Payment } from '../shared/types';
+import { Payment, PaymentStatus } from '../shared/types';
 import db from '../database/db';
 import {  payments, serviceOrders  } from '../database/drizzleSchema';
 import {  eq, like, desc, asc, sql  } from 'drizzle-orm';
@@ -50,15 +50,15 @@ function updateServicePaymentStatus(serviceOrderId: number | string) {
     const totalPaid = p?.total_paid || 0;
     
     // 3. Determine status
-    let status = 'Belum Bayar';
+    let status: string = PaymentStatus.BELUM_BAYAR;
     if (totalPaid > totalCost && totalCost > 0) {
-        status = 'Lunas (Kelebihan Bayar)';
+        status = PaymentStatus.KELEBIHAN_BAYAR;
     } else if (totalPaid >= totalCost && totalCost > 0) {
-        status = 'Lunas';
+        status = PaymentStatus.LUNAS;
     } else if (totalPaid > 0) {
-        status = 'DP / Sebagian';
+        status = PaymentStatus.DP;
     } else if (totalPaid === 0 && totalCost === 0) {
-        status = 'Gratis';
+        status = PaymentStatus.GRATIS;
     }
     
     db.drizzle.update(serviceOrders)

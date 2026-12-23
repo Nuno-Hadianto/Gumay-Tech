@@ -119,6 +119,7 @@ import { DeviceService } from '@/services/DeviceService'
 import { ServiceOrderService } from '@/services/ServiceOrderService'
 import { AppAlert } from '@/utils/alert'
 import { ServiceOrderSchema } from '@/utils/validators'
+import { formatLocalDate, getTodayLocalIso } from '@/utils/formatters'
 import { z } from 'zod'
 
 const props = defineProps<{
@@ -168,8 +169,7 @@ const deviceOptions = computed(() => {
 })
 
 const minDate = computed(() => {
-  const today = new Date()
-  return today.toISOString().split('T')[0]
+  return props.isAddMode ? getTodayLocalIso() : undefined
 })
 
 const form = reactive({
@@ -188,6 +188,10 @@ const hasErrors = computed(() => {
 })
 
 const validateField = (field: string, value: unknown) => {
+  if (!props.isAddMode && field === 'estimated_completion_date') {
+    formErrors[field] = ''
+    return
+  }
   try {
     const parsedValue = field === 'customer_id' || field === 'device_id' ? Number(value) : value
     const schema = ServiceOrderSchema.pick({ [field]: true } as Record<
@@ -266,9 +270,7 @@ const onDeviceChange = async () => {
     try {
       const warranty = await ServiceOrderService.checkWarranty(Number(form.device_id))
       if (warranty && warranty.ticket_number && warranty.warranty_end_date) {
-        const rawDate = warranty.warranty_end_date
-        const normalizedDate = rawDate.endsWith('Z') ? rawDate : `${rawDate.replace(' ', 'T')}Z`
-        const dateStr = new Date(normalizedDate).toLocaleDateString('id-ID')
+        const dateStr = formatLocalDate(warranty.warranty_end_date)
         AppAlert.fire({
           icon: 'warning',
           title: 'Perhatian!',

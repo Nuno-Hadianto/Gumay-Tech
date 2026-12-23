@@ -88,7 +88,7 @@
 
     <div
       style="
-        background: white;
+        background: var(--card-bg);
         border: 1px solid var(--border-color);
         border-radius: var(--radius-md);
         overflow: hidden;
@@ -107,13 +107,13 @@
           "
         >
           <div>
-            <div style="font-weight: 600; color: var(--text-color)">
+            <div style="font-weight: 600; color: var(--text-primary)">
               {{ item.item_type }}
-              <span style="font-weight: normal; color: var(--text-muted)">
+              <span style="font-weight: normal; color: var(--text-secondary)">
                 - {{ item.description }}</span
               >
             </div>
-            <div style="font-size: 0.85rem; color: #64748b; margin-top: 4px">
+            <div style="font-size: 0.85rem; color: var(--text-muted); margin-top: 4px">
               {{ item.quantity }} x {{ formatCurrency(item.price) }}
             </div>
           </div>
@@ -201,14 +201,19 @@ const onItemTypeChange = () => {
   form.selectedPartId = ''
 }
 
-const addItem = async () => {
-  emit('add', { ...form, price: form.price || 0, costPrice: form.costPrice || 0 })
-
-  // reset form after emit
+const resetForm = () => {
   form.desc = ''
   form.costPrice = ''
   form.price = ''
   form.qty = 1
   form.selectedPartId = ''
+}
+
+const addItem = async () => {
+  emit(
+    'add',
+    { ...form, price: form.price || 0, costPrice: form.costPrice || 0 },
+    resetForm
+  )
 }
 </script>

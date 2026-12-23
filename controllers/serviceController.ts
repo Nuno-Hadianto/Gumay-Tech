@@ -1,6 +1,6 @@
 import { ServiceOrder } from '../shared/types';
 import * as serviceRepository from '../repositories/serviceRepository';
-import {  ServiceOrderSchema, validateData  } from '../src/utils/validators';
+import {  ServiceOrderSchema, ServiceOrderUpdateSchema, validateData  } from '../src/utils/validators';
 
 function getServices(searchQuery: string = '', page: number = 1, limit: number = 50, technicianFilter?: string, sortBy: string = 'name_asc') {
     return serviceRepository.getServices(searchQuery, page, limit, technicianFilter, sortBy);
@@ -27,9 +27,8 @@ function updateServiceStatus(id: number, status: string, notes: string, warranty
     return serviceRepository.updateServiceStatus(id, status, notes, warrantyDays);
 }
 
-function updateServiceDetails(id: number | string, data: ServiceOrder) {
-    // For update details, some fields might not be present (like customer_id), so we should use partial validation
-    const validData = validateData(ServiceOrderSchema.partial(), data) as ServiceOrder;
+function updateServiceDetails(id: number | string, data: Partial<ServiceOrder>) {
+    const validData = validateData(ServiceOrderUpdateSchema, data) as Partial<ServiceOrder>;
     return serviceRepository.updateServiceDetails(id, validData);
 }
 

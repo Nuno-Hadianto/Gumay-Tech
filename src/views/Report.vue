@@ -133,7 +133,7 @@
           </tr>
           <tr v-for="s in services" :key="s.id">
             <td>{{ s.ticket_number }}</td>
-            <td>{{ new Date(s.completed_date + 'Z').toLocaleDateString('id-ID') }}</td>
+            <td>{{ formatLocalDate(s.completed_date) }}</td>
             <td>{{ s.customer_name }}</td>
             <td>{{ s.brand || '' }} {{ s.model || '' }}</td>
             <td>{{ formatCurrency(s.total_cost) }}</td>
@@ -159,6 +159,7 @@ import StatCard from '@/components/StatCard.vue'
 import type { ServiceOrder } from '../../shared/types'
 import { ReportService } from '@/services/ReportService'
 import { useAppCacheStore } from '@/stores/appCacheStore'
+import { formatLocalDate } from '@/utils/formatters'
 
 const cacheStore = useAppCacheStore()
 

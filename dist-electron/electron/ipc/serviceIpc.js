@@ -49,7 +49,7 @@ function registerServiceIpc() {
     });
     electron_1.ipcMain.handle('update-service-status', (event, id, status, notes, warrantyDays = 0) => serviceController.updateServiceStatus(id, status, notes, warrantyDays));
     electron_1.ipcMain.handle('update-service-details', (event, id, data) => {
-        const validData = (0, validators_1.validateData)(validators_1.ServiceOrderSchema.partial(), data);
+        const validData = (0, validators_1.validateData)(validators_1.ServiceOrderUpdateSchema, data);
         return serviceController.updateServiceDetails(id, validData);
     });
     electron_1.ipcMain.handle('delete-service', (event, id) => serviceController.deleteService(id));

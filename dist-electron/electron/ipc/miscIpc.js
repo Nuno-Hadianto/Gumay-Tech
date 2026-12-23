@@ -49,7 +49,7 @@ const paymentController = __importStar(require("../../controllers/paymentControl
 const settingsController = __importStar(require("../../controllers/settingsController"));
 const reportController = __importStar(require("../../controllers/reportController"));
 const electron_log_1 = __importDefault(require("electron-log"));
-function registerMiscIpc(mainWindow) {
+function registerMiscIpc(getMainWindow) {
     // Dashboard
     electron_1.ipcMain.handle('get-dashboard-stats', () => dashboardController.getDashboardStats());
     electron_1.ipcMain.handle('get-alerts', () => dashboardController.getAlerts());
@@ -284,7 +284,11 @@ function registerMiscIpc(mainWindow) {
             if (typeof options.pageSize === 'string') {
                 pdfOptions.pageSize = options.pageSize;
             }
-            const pdfData = await mainWindow.webContents.printToPDF(pdfOptions);
+            const targetWindow = getMainWindow();
+            if (!targetWindow || targetWindow.isDestroyed()) {
+                throw new Error('Jendela aplikasi tidak tersedia untuk pratinjau cetak.');
+            }
+            const pdfData = await targetWindow.webContents.printToPDF(pdfOptions);
             fs_1.default.writeFileSync(pdfPath, pdfData);
             await electron_1.shell.openPath(pdfPath);
             return true;

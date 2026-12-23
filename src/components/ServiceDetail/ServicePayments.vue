@@ -33,8 +33,7 @@
           style="display: flex; justify-content: space-between; font-size: 0.8rem; color: #64748b"
         >
           <span
-            >{{ new Date(p.payment_date + 'Z').toLocaleString('id-ID') }} -
-            {{ p.payment_method }}</span
+            >{{ formatLocalDateTime(p.payment_date) }} - {{ p.payment_method }}</span
           >
           <button
             @click="$emit('delete', p.id)"
@@ -48,7 +47,14 @@
       </li>
     </ul>
 
-    <div style="background: #f8fafc; padding: 10px; border-radius: 6px">
+    <div
+      style="
+        background: var(--bg-color);
+        border: 1px solid var(--border-color);
+        padding: 12px;
+        border-radius: 6px;
+      "
+    >
       <div style="display: flex; justify-content: space-between; margin-bottom: 5px">
         <span>Total Dibayar:</span>
         <strong>{{ formatCurrency(totalPaid) }}</strong>
@@ -84,6 +90,7 @@ import { reactive, watch } from 'vue'
 import { Trash2, CreditCard } from 'lucide-vue-next'
 import type { Payment } from '../../../shared/types'
 import { PaymentStatus } from '../../../shared/types'
+import { formatLocalDateTime } from '@/utils/formatters'
 
 const props = defineProps<{
   payments: Payment[]
@@ -119,10 +126,15 @@ const formatCurrency = (amount: number | string | undefined | null) => {
 }
 
 const paymentStatusStyle = (status: string) => {
-  if (status === PaymentStatus.LUNAS) return { color: '#10b981' }
-  if (status === PaymentStatus.BELUM_LUNAS) return { color: '#ef4444' }
+  if (status === PaymentStatus.LUNAS || status === PaymentStatus.KELEBIHAN_BAYAR) {
+    return { color: '#10b981' }
+  }
+  if (status === PaymentStatus.BELUM_BAYAR || status === PaymentStatus.BELUM_LUNAS) {
+    return { color: '#ef4444' }
+  }
   if (status === PaymentStatus.DP) return { color: '#f59e0b' }
-  return { color: '#64748b' }
+  if (status === PaymentStatus.GRATIS) return { color: '#0ea5e9' }
+  return { color: 'var(--text-muted)' }
 }
 
 const addPayment = () => {

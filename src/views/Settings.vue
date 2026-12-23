@@ -10,6 +10,15 @@
           </h2>
           <form @submit.prevent="saveSettings">
             <div class="form-group">
+              <label style="font-weight: 500; font-size: 0.9rem">Nama Toko / Usaha</label>
+              <input
+                type="text"
+                v-model="form.business_name"
+                class="form-control"
+                placeholder="GUMAY TECH"
+              />
+            </div>
+            <div class="form-group">
               <label style="font-weight: 500; font-size: 0.9rem">No. Telp / WhatsApp</label>
               <input type="text" v-model="form.phone" class="form-control" />
             </div>
@@ -292,7 +301,7 @@ const waPreviewText = computed(() => {
   if (!form.wa_template_status) return 'Silakan isi template...'
   let text = form.wa_template_status
   text = text.replace(/{nama}/g, 'Budi')
-  text = text.replace(/{tiket}/g, 'NSV-001')
+  text = text.replace(/{tiket}/g, 'NSV-2026-0001')
   text = text.replace(/{status}/g, 'Selesai')
   return text
 })
@@ -317,11 +326,9 @@ const loadSettings = async () => {
 }
 
 const loadDbSize = async () => {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  if (window.api && (window.api as any).getDbSize) {
+  if (window.api && window.api.getDbSize) {
     try {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const bytes = await (window.api as any).getDbSize()
+      const bytes = await window.api.getDbSize()
       if (bytes > 1024 * 1024) {
         dbSize.value = (bytes / (1024 * 1024)).toFixed(2) + ' MB'
       } else {

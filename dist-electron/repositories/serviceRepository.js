@@ -160,11 +160,11 @@ function addService(data) {
     const ticket_number = generateTicketNumber();
     return db_1.default.transaction(() => {
         let finalComplaint = customer_complaint;
-        let finalPaymentStatus = 'Belum Bayar';
+        let finalPaymentStatus = types_1.PaymentStatus.BELUM_BAYAR;
         const warranty = checkWarranty(device_id);
         if (warranty) {
             finalComplaint = `(Klaim Garansi dari ${warranty.ticket_number}) ${customer_complaint || ''}`;
-            finalPaymentStatus = 'Gratis';
+            finalPaymentStatus = types_1.PaymentStatus.GRATIS;
         }
         const info = db_1.default.drizzle.insert(drizzleSchema_1.serviceOrders).values({
             ticket_number,
@@ -233,6 +233,8 @@ function updateServiceDetails(id, data) {
         setValues.accessories = data.accessories;
     if (data.physical_condition !== undefined)
         setValues.physical_condition = data.physical_condition;
+    if (data.estimated_completion_date !== undefined)
+        setValues.estimated_completion_date = data.estimated_completion_date;
     db_1.default.drizzle.update(drizzleSchema_1.serviceOrders).set(setValues).where((0, drizzle_orm_1.eq)(drizzleSchema_1.serviceOrders.id, Number(id))).run();
     return true;
 }

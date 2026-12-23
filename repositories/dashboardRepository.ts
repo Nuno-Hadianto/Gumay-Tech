@@ -59,17 +59,29 @@ function getDashboardStats() {
         .get();
     const incomeMonth = incomeMonthQuery?.total || 0;
 
-    // HPP (Modal Sparepart) untuk transaksi yang diselesaikan bulan ini
-    const hppMonthQuery = db.drizzle.select({ hpp: sql`SUM(${serviceItems.cost_price})` })
-        .from(serviceItems)
-        .innerJoin(serviceOrders, eq(serviceItems.service_order_id, serviceOrders.id))
+    // Omset & HPP (Modal Sparepart) untuk transaksi yang diselesaikan bulan ini
+    // Disamakan dengan halaman Laporan agar angka Laba Bersih selalu konsisten
+    const completedMonthQuery = db.drizzle.select({ omset: sql`SUM(${serviceOrders.total_cost})` })
+        .from(serviceOrders)
         .where(and(
+            inArray(serviceOrders.service_status, [ServiceStatus.SELESAI_BELUM_DIAMBIL, ServiceStatus.SELESAI_SUDAH_DIAMBIL]),
             eq(sql`strftime('%Y-%m', ${serviceOrders.completed_date}, 'localtime')`, currentMonth),
             isNull(serviceOrders.deleted_at)
         ))
         .get();
-    const hppMonth = hppMonthQuery?.hpp || 0;
-    const labaBersih = incomeMonth - hppMonth;
+    const omsetCompletedMonth = Number(completedMonthQuery?.omset || 0);
+
+    const hppMonthQuery = db.drizzle.select({ hpp: sql`SUM(${serviceItems.cost_price})` })
+        .from(serviceItems)
+        .innerJoin(serviceOrders, eq(serviceItems.service_order_id, serviceOrders.id))
+        .where(and(
+            inArray(serviceOrders.service_status, [ServiceStatus.SELESAI_BELUM_DIAMBIL, ServiceStatus.SELESAI_SUDAH_DIAMBIL]),
+            eq(sql`strftime('%Y-%m', ${serviceOrders.completed_date}, 'localtime')`, currentMonth),
+            isNull(serviceOrders.deleted_at)
+        ))
+        .get();
+    const hppMonth = Number(hppMonthQuery?.hpp || 0);
+    const labaBersih = omsetCompletedMonth - hppMonth;
 
     // Chart Data (Income last 6 months) - using raw sql for complex group by
     const chartDataRaw = db.prepare(`
@@ -87,7 +99,7 @@ function getDashboardStats() {
     for (let i = 5; i >= 0; i--) {
         const d = new Date();
         d.setDate(1); // Prevent date overflow bug
-        d.setMonth(new Date().getMonth() - i);
+        d.setMonth(d.getMonth() - i);
         const yyyymm = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
         const monthName = d.toLocaleString('id-ID', { month: 'short' });
         
@@ -149,18 +161,20 @@ function getDashboardStats() {
         values: statusData.map((s: { service_status: string; count: number }) => s.count)
     };
 
-    // Top 5 Spare Parts (Bar Chart) - Complex union all
+    // Top 5 Spare Parts (Bar Chart) - only completed service orders (consistent with reports)
     const topPartsData = db.prepare(`
         SELECT sp.name, SUM(total_qty) as qty FROM (
             SELECT spare_part_id, quantity as total_qty FROM service_items 
             JOIN service_orders ON service_items.service_order_id = service_orders.id
-            WHERE item_type = 'Sparepart' AND service_orders.deleted_at IS NULL
+            WHERE item_type = 'Sparepart'
+            AND service_orders.deleted_at IS NULL
+            AND service_orders.service_status IN (?, ?)
         ) items
         JOIN spare_parts sp ON sp.id = items.spare_part_id
         GROUP BY sp.id
         ORDER BY qty DESC
         LIMIT 5
-    `).all();
+    `).all(ServiceStatus.SELESAI_BELUM_DIAMBIL, ServiceStatus.SELESAI_SUDAH_DIAMBIL);
     
     const topPartsChart = {
         labels: topPartsData.map((p: { name: string; qty: number }) => p.name),

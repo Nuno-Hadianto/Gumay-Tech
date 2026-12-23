@@ -63,6 +63,7 @@ import { PartService } from '@/services/PartService'
 import { SettingsService } from '@/services/SettingsService'
 import { generateInvoiceHtml, generateNotaHtml, printHtml } from '@/utils/printUtils'
 import { Toast, AppAlert, ConfirmDialog } from '@/utils/alert'
+import { formatWaPhone } from '@/utils/formatters'
 import { useAppCacheStore } from '@/stores/appCacheStore'
 
 import ServiceActionBar from '@/components/ServiceDetail/ServiceActionBar.vue'
@@ -260,14 +261,17 @@ const saveUpdate = async (updateForm: {
   }
 }
 
-const addItem = async (itemForm: {
-  desc: string
-  type: string
-  qty: number
-  costPrice?: number
-  price: number
-  selectedPartId?: string | number
-}) => {
+const addItem = async (
+  itemForm: {
+    desc: string
+    type: string
+    qty: number
+    costPrice?: number
+    price: number
+    selectedPartId?: string | number
+  },
+  onSuccess?: () => void
+) => {
   if (!service.value) return
   const desc = itemForm.desc
 
@@ -305,7 +309,7 @@ const addItem = async (itemForm: {
   } catch (validationError: unknown) {
     const err = validationError as { issues: { message: string }[] }
     const errMsgs = err.issues?.map((e) => e.message).join('<br/>') || 'Validasi Gagal'
-    return window.Swal.fire({ icon: 'error', title: 'Validasi Gagal', html: errMsgs })
+    return AppAlert.fire({ icon: 'error', title: 'Validasi Gagal', html: errMsgs })
   }
 
   const finalData = {
@@ -315,6 +319,7 @@ const addItem = async (itemForm: {
 
   try {
     await ServiceOrderService.addItem(finalData)
+    if (onSuccess) onSuccess()
 
     cacheStore.invalidateServiceCache()
     cacheStore.invalidateDashboardCache()
@@ -445,7 +450,11 @@ Terima kasih telah mempercayakan perbaikan kepada kami.`
 const confirmSendWa = (finalMessage: string) => {
   if (!service.value) return
   const phone = service.value.customer_phone || ''
-  const targetPhone = phone.replace(/^0/, '62')
+  const targetPhone = formatWaPhone(phone)
+  if (!targetPhone) {
+    AppAlert.fire('Info', 'Nomor telepon pelanggan tidak valid', 'info')
+    return
+  }
 
   const url = `https://wa.me/${targetPhone}?text=${encodeURIComponent(finalMessage)}`
   if (window.api && window.api.openExternalUrl) {

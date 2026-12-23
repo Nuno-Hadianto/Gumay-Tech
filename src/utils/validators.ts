@@ -40,7 +40,11 @@ export const ServiceOrderSchema = z.object({
     .refine(
       (val) => {
         if (!val) return true
-        const inputDate = new Date(val).setHours(0, 0, 0, 0)
+        const [year, month, day] = val.split('-').map(Number)
+        const inputDate =
+          year && month && day
+            ? new Date(year, month - 1, day).setHours(0, 0, 0, 0)
+            : new Date(val).setHours(0, 0, 0, 0)
         const today = new Date().setHours(0, 0, 0, 0)
         return inputDate >= today
       },
@@ -53,6 +57,14 @@ export const ServiceOrderSchema = z.object({
   actions_taken: z.string().optional().nullable(),
   technician_notes: z.string().optional().nullable()
 })
+
+export const ServiceOrderUpdateSchema = ServiceOrderSchema.omit({
+  estimated_completion_date: true
+})
+  .partial()
+  .extend({
+    estimated_completion_date: z.string().optional().nullable()
+  })
 
 export const ServiceItemSchema = z.object({
   service_order_id: z.number().int('ID Servis tidak valid.'),

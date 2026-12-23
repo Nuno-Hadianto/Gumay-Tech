@@ -16,7 +16,7 @@ import * as settingsController from '../../controllers/settingsController';
 import * as reportController from '../../controllers/reportController';
 import log from 'electron-log';
 
-function registerMiscIpc(mainWindow: BrowserWindow) {
+function registerMiscIpc(getMainWindow: () => BrowserWindow | null) {
   // Dashboard
   ipcMain.handle('get-dashboard-stats', () => dashboardController.getDashboardStats());
   ipcMain.handle('get-alerts', () => dashboardController.getAlerts());
@@ -272,7 +272,11 @@ function registerMiscIpc(mainWindow: BrowserWindow) {
       if (typeof options.pageSize === 'string') {
         pdfOptions.pageSize = options.pageSize as PrintToPDFOptions['pageSize'];
       }
-      const pdfData = await mainWindow.webContents.printToPDF(pdfOptions);
+      const targetWindow = getMainWindow();
+      if (!targetWindow || targetWindow.isDestroyed()) {
+        throw new Error('Jendela aplikasi tidak tersedia untuk pratinjau cetak.');
+      }
+      const pdfData = await targetWindow.webContents.printToPDF(pdfOptions);
       fs.writeFileSync(pdfPath, pdfData);
       await shell.openPath(pdfPath);
       return true;

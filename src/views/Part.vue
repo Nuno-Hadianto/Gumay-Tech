@@ -185,8 +185,8 @@ const editPart = async (p: Part) => {
         part_code: detail.part_code || '',
         name: detail.name || '',
         category: detail.category || '',
-        buy_price: detail.buy_price || '',
-        sell_price: detail.sell_price || ''
+        buy_price: detail.buy_price ?? '',
+        sell_price: detail.sell_price ?? ''
       }
       isModalOpen.value = true
     }

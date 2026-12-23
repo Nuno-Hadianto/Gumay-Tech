@@ -1,4 +1,5 @@
 import type { Settings, ServiceOrder, ServiceItem, Payment } from '../../shared/types'
+import { formatLocalDate } from './formatters'
 
 const escapeHtml = (value: unknown): string => {
   if (value === null || value === undefined) return ''
@@ -10,18 +11,7 @@ const escapeHtml = (value: unknown): string => {
     .replace(/'/g, '&#39;')
 }
 
-const formatDateSafe = (dateStr?: string | null): string => {
-  if (!dateStr) return '-'
-  try {
-    const normalized = dateStr.endsWith('Z') ? dateStr : `${dateStr.replace(' ', 'T')}Z`
-    const d = new Date(normalized)
-    return isNaN(d.getTime())
-      ? new Date(dateStr).toLocaleDateString('id-ID')
-      : d.toLocaleDateString('id-ID')
-  } catch {
-    return dateStr
-  }
-}
+const formatDateSafe = (dateStr?: string | null): string => formatLocalDate(dateStr)
 
 const getSignatureHtml = (signatureBase64?: string | null): string => {
   if (signatureBase64 && signatureBase64.startsWith('data:image/')) {

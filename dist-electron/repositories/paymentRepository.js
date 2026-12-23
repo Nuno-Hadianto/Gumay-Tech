@@ -7,6 +7,7 @@ exports.getPaymentsByServiceId = getPaymentsByServiceId;
 exports.addPayment = addPayment;
 exports.deletePayment = deletePayment;
 exports.updateServicePaymentStatus = updateServicePaymentStatus;
+const types_1 = require("../shared/types");
 const db_1 = __importDefault(require("../database/db"));
 const drizzleSchema_1 = require("../database/drizzleSchema");
 const drizzle_orm_1 = require("drizzle-orm");
@@ -50,18 +51,18 @@ function updateServicePaymentStatus(serviceOrderId) {
         .get();
     const totalPaid = p?.total_paid || 0;
     // 3. Determine status
-    let status = 'Belum Bayar';
+    let status = types_1.PaymentStatus.BELUM_BAYAR;
     if (totalPaid > totalCost && totalCost > 0) {
-        status = 'Lunas (Kelebihan Bayar)';
+        status = types_1.PaymentStatus.KELEBIHAN_BAYAR;
     }
     else if (totalPaid >= totalCost && totalCost > 0) {
-        status = 'Lunas';
+        status = types_1.PaymentStatus.LUNAS;
     }
     else if (totalPaid > 0) {
-        status = 'DP / Sebagian';
+        status = types_1.PaymentStatus.DP;
     }
     else if (totalPaid === 0 && totalCost === 0) {
-        status = 'Gratis';
+        status = types_1.PaymentStatus.GRATIS;
     }
     db_1.default.drizzle.update(drizzleSchema_1.serviceOrders)
         .set({ payment_status: status })

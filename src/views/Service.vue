@@ -115,6 +115,7 @@ import { ServiceOrderService } from '@/services/ServiceOrderService'
 import { CustomerService } from '@/services/CustomerService'
 import { useAppCacheStore } from '@/stores/appCacheStore'
 import { Toast, AppAlert, ConfirmDialog } from '@/utils/alert'
+import { parseSqliteDate } from '@/utils/formatters'
 import { useDataTable } from '@/composables/useDataTable'
 
 import SearchBar from '@/components/common/SearchBar.vue'
@@ -153,8 +154,9 @@ const formatCurrency = (amount: number | string | undefined | null) => {
 }
 
 const isWarrantyActive = (dateStr?: string) => {
-  if (!dateStr) return false
-  return new Date(dateStr) >= new Date()
+  const parsed = parseSqliteDate(dateStr)
+  if (!parsed) return false
+  return parsed >= new Date()
 }
 
 const loadCustomersDropdown = async () => {
@@ -173,7 +175,7 @@ const goToDetail = (id: number) => {
 const deleteService = async (id: number, ticketNo: string) => {
   const result = await ConfirmDialog.fire({
     title: 'Hapus Tiket Servis?',
-    text: `Anda yakin ingin menghapus tiket ${ticketNo}? Tindakan ini tidak bisa dibatalkan!`,
+    text: `Anda yakin ingin menghapus tiket ${ticketNo}? Data akan dipindahkan ke Keranjang Sampah dan dapat dipulihkan kembali.`,
     confirmButtonText: 'Ya, Hapus!'
   })
 
@@ -200,12 +202,14 @@ const modalTitle = computed(() => (editId.value ? 'Edit Tiket Servis' : 'Buat Ti
 const formInitialData = ref<{
   customer_id: string | number
   device_id: string | number
+  estimated_completion_date?: string
   customer_complaint: string
   physical_condition: string
   accessories: string
 }>({
   customer_id: '',
   device_id: '',
+  estimated_completion_date: '',
   customer_complaint: '',
   physical_condition: '',
   accessories: ''
@@ -216,6 +220,7 @@ const openAddModal = async () => {
   formInitialData.value = {
     customer_id: '',
     device_id: '',
+    estimated_completion_date: '',
     customer_complaint: '',
     physical_condition: '',
     accessories: ''
@@ -231,6 +236,7 @@ const openEditModal = async (s: ServiceOrder) => {
   formInitialData.value = {
     customer_id: s.customer_id,
     device_id: s.device_id,
+    estimated_completion_date: s.estimated_completion_date || '',
     customer_complaint: s.customer_complaint,
     physical_condition: s.physical_condition || '',
     accessories: s.accessories || ''
@@ -242,6 +248,7 @@ const openEditModal = async (s: ServiceOrder) => {
 const saveService = async (data: {
   customer_id: number
   device_id: number
+  estimated_completion_date?: string
   customer_complaint: string
   physical_condition: string
   accessories: string
@@ -254,7 +261,10 @@ const saveService = async (data: {
         customer_id: Number(data.customer_id),
         device_id: Number(data.device_id)
       }
-      ServiceOrderSchema.parse(payload)
+      const schema = editId.value
+        ? ServiceOrderSchema.omit({ estimated_completion_date: true })
+        : ServiceOrderSchema
+      schema.parse(payload)
     } catch (validationError: unknown) {
       const err = validationError as { issues?: { message: string }[] }
       const errMsgs = err.issues?.map((e) => e.message).join('<br/>') || 'Validasi Gagal'
