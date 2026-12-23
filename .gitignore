@@ -1,6 +1,11 @@
 node_modules/
 dist/
+dist_frontend/
+dist-electron/
+test-results/
+playwright-report/
 .DS_Store
 *.log
+*.tsbuildinfo
 gumay_tech.db
 *.db

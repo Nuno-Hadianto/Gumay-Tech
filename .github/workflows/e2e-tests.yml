@@ -21,18 +21,14 @@ jobs:
         cache: 'npm'
         
     - name: Install dependencies
-      run: npm ci --legacy-peer-deps
+      run: npm ci
 
     - name: Install Playwright Browsers
       run: npx playwright install --with-deps
 
-    - name: Build Application for E2E Tests
-      run: npm run build:all
-
     - name: Run Playwright tests
       run: npm run test:e2e
       env:
-        # Menjamin environment untuk test
         NODE_ENV: test
 
     - uses: actions/upload-artifact@v4

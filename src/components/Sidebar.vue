@@ -113,23 +113,4 @@ import {
   margin-top: auto;
   padding: 20px;
 }
-.user-info-row {
-  margin-bottom: 15px;
-  font-size: 0.85rem;
-  color: var(--text-muted);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-.user-name {
-  color: var(--text-primary);
-}
-
-.logout-btn {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-}
 </style>

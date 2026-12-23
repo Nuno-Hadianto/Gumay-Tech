@@ -119,7 +119,6 @@ declare global {
       getDbSize: () => Promise<number>
       backupDatabase: () => Promise<boolean>
       restoreDatabase: () => Promise<boolean>
-      askAi: (prompt: string) => Promise<{ success: boolean; result?: string; error?: string }>
       selectDirectory: () => Promise<string | null>
       exportPdf: (data: {
         html: string

@@ -3,36 +3,42 @@ name: Build and Release Windows App
 on:
   push:
     tags:
-      - 'v*' # Akan otomatis terpicu jika Anda melakukan git tag (misalnya v1.0.0) dan push
+      - 'v*' # Memicu rilis otomatis saat push tag versi (contoh: v1.0.0)
+  workflow_dispatch: # Memungkinkan build manual dari tab Actions
 
 jobs:
-  release:
+  build-windows:
+    name: Build Windows (.exe)
     runs-on: windows-latest
-    
-    # Memberikan izin untuk membuat GitHub Release
     permissions:
-      contents: write 
+      contents: write
 
     steps:
-    - uses: actions/checkout@v4
-    
-    - name: Setup Node.js
-      uses: actions/setup-node@v4
-      with:
-        node-version: '20'
-        cache: 'npm'
+      - name: Checkout code
+        uses: actions/checkout@v4
 
-    - name: Install dependencies
-      run: npm ci --legacy-peer-deps
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
 
-    - name: Build Windows App (.exe)
-      run: npm run build
-      env:
-        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Install dependencies
+        run: npm ci
 
-    - name: Upload Release to GitHub
-      uses: softprops/action-gh-release@v2
-      with:
-        files: dist/*.exe
-      env:
-        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Build Windows App (.exe)
+        run: npm run build
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Publish Release to GitHub
+        uses: softprops/action-gh-release@v2
+        if: startsWith(github.ref, 'refs/tags/')
+        with:
+          name: Gumay Tech ${{ github.ref_name }}
+          draft: false
+          prerelease: false
+          generate_release_notes: true
+          files: dist/*.exe
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
